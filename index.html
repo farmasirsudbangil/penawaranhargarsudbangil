@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Penawaran Harga Obat, Alkes &amp; BMHP Tahun 2027 - RSUD Bangil</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            rsud: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            navy: {
+              700: '#1e3a5f',
+              800: '#172e4c',
+              900: '#0f2036',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f6f8;
+      color: #1e293b;
+    }
+    .table-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+    .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 6px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 6px; }
+    .table-scroll::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    @media (min-width: 768px) {
+      .sticky-col-left { position: sticky; left: 0; z-index: 10; background-color: inherit; }
+      .sticky-col-right { position: sticky; right: 0; z-index: 10; background-color: inherit; }
+    }
+
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-area { box-shadow: none !important; border: 1px solid #cbd5e1 !important; margin: 0 !important; padding: 16px !important; }
+    }
+    .print-only { display: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl shadow-xl border px-4 py-3 text-sm font-medium flex items-center gap-2.5 transition-all no-print"></div>
+
+  <!-- Header Resmi RSUD Bangil -->
+  <header class="bg-gradient-to-r from-navy-900 via-navy-800 to-rsud-800 text-white shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 6v12M6 12h12"/>
+              <rect x="3" y="3" width="18" height="18" rx="4"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl lg:text-2xl font-extrabold tracking-tight leading-tight">
+              RSUD BANGIL - KABUPATEN PASURUAN
+            </h1>
+            <p class="text-xs sm:text-sm text-emerald-100 font-medium mt-0.5">
+              Formulir Penawaran Harga Obat, Alkes &amp; BMHP Tahun Anggaran 2027
+            </p>
+          </div>
+        </div>
+
+        <nav class="flex bg-navy-900/60 p-1 rounded-xl border border-white/15 w-full md:w-auto">
+          <button type="button" id="tab-vendor-btn" onclick="switchTab('vendor')" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-rsud-600 text-white shadow cursor-pointer">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Formulir Penawaran (Vendor)</span>
+          </button>
+          <button type="button" id="tab-admin-btn" onclick="switchTab('admin')" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-200 hover:text-white hover:bg-white/10 cursor-pointer">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Panel Admin RSUD</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== TAB 1: FORMULIR PENAWARAN (VENDOR) ==================== -->
+    <section id="view-vendor" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 rounded-xl bg-rsud-50 text-rsud-700 shrink-0">
+            <i data-lucide="info" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-800">Petunjuk Pengisian Penawaran 2027</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Lengkapi identitas perusahaan, pilih kategori (<strong>Obat</strong>, <strong>Alkes</strong>, atau <strong>BMHP</strong>), unggah surat penawaran (maks. 5 MB/file &rarr; otomatis tersimpan ke Google Drive), lalu klik <strong>Kirim Penawaran (Submit)</strong>.
+            </p>
+          </div>
+        </div>
+        <div class="text-xs font-medium text-rsud-800 bg-rsud-50 border border-rsud-100 rounded-xl px-3 py-2 shrink-0 flex items-center gap-1.5">
+          <i data-lucide="hard-drive-upload" class="w-3.5 h-3.5"></i>
+          Auto-Upload ke Google Drive
+        </div>
+      </div>
+
+      <form id="offer-form" onsubmit="handleSubmitOffer(event)" class="space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex items-center gap-2.5">
+            <i data-lucide="building-2" class="w-5 h-5 text-navy-800"></i>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">1. Identitas Perusahaan (Vendor / PBF / Distributor)</h2>
+          </div>
+          <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="sm:col-span-2 lg:col-span-2">
+              <label for="vendor-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Nama Perusahaan / PBF / Distributor <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="vendor-name" required placeholder="Contoh: PT. Medika Farma Nusantara"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rsud-500 focus:border-rsud-500 outline-none transition" />
+            </div>
+            <div>
+              <label for="offer-date" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Tanggal Penawaran <span class="text-rose-500">*</span>
+              </label>
+              <input type="date" id="offer-date" required
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rsud-500 focus:border-rsud-500 outline-none transition" />
+            </div>
+            <div>
+              <label for="pic-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Nama PIC <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="pic-name" required placeholder="Nama lengkap penanggung jawab"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rsud-500 focus:border-rsud-500 outline-none transition" />
+            </div>
+            <div>
+              <label for="pic-contact" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Kontak PIC (No. WhatsApp / Email) <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="pic-contact" required placeholder="Contoh: 081234567890 / pic@pt.co.id"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rsud-500 focus:border-rsud-500 outline-none transition" />
+            </div>
+            <div>
+              <label for="offer-number" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Nomor Surat Penawaran <span class="text-slate-400 font-normal">(bila ada)</span>
+              </label>
+              <input type="text" id="offer-number" placeholder="Contoh: 012/SPH/XII/2026"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rsud-500 focus:border-rsud-500 outline-none transition" />
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-3 pt-2 border-t border-slate-100">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">
+                Upload Surat Penawaran Global (Opsional &mdash; jika 1 file berlaku untuk seluruh item, maks. 5 MB)
+              </label>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition border border-slate-300 w-fit">
+                  <i data-lucide="upload-cloud" class="w-4 h-4 text-rsud-700"></i>
+                  <span>Pilih File PDF / JPG / PNG</span>
+                  <input type="file" id="global-letter-file" accept=".pdf,.jpg,.jpeg,.png" class="hidden" onchange="handleGlobalFileChange(this)" />
+                </label>
+                <div id="global-file-info" class="text-xs text-slate-500">Belum ada file global dipilih. Anda juga dapat mengunggah surat penawaran per baris di tabel.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <i data-lucide="layers" class="w-5 h-5 text-navy-800"></i>
+              <h2 class="font-bold text-slate-800 text-sm sm:text-base">2. Pilih Kategori &amp; Rincian Penawaran Harga</h2>
+            </div>
+            <button type="button" onclick="addRow()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rsud-700 hover:bg-rsud-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>+ Tambah Baris</span>
+            </button>
+          </div>
+
+          <div class="p-5 pb-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" id="cat-card-Obat" onclick="selectCategory('Obat')" class="category-card text-left p-4 rounded-xl border-2 border-rsud-600 bg-rsud-50/70 transition cursor-pointer flex items-center gap-3">
+              <div class="p-2.5 rounded-lg bg-rsud-600 text-white shrink-0"><i data-lucide="pill" class="w-5 h-5"></i></div>
+              <div><div class="font-bold text-sm text-rsud-900">OBAT</div><div class="text-xs text-slate-600">Nama Dagang, Generik, Pabrikan</div></div>
+            </button>
+            <button type="button" id="cat-card-Alkes" onclick="selectCategory('Alkes')" class="category-card text-left p-4 rounded-xl border-2 border-slate-200 hover:border-rsud-400 bg-white transition cursor-pointer flex items-center gap-3">
+              <div class="p-2.5 rounded-lg bg-slate-100 text-slate-600 shrink-0"><i data-lucide="stethoscope" class="w-5 h-5"></i></div>
+              <div><div class="font-bold text-sm text-slate-800">ALKES</div><div class="text-xs text-slate-500">Merk, Nama Alkes, Prinsipal</div></div>
+            </button>
+            <button type="button" id="cat-card-BMHP" onclick="selectCategory('BMHP')" class="category-card text-left p-4 rounded-xl border-2 border-slate-200 hover:border-rsud-400 bg-white transition cursor-pointer flex items-center gap-3">
+              <div class="p-2.5 rounded-lg bg-slate-100 text-slate-600 shrink-0"><i data-lucide="syringe" class="w-5 h-5"></i></div>
+              <div><div class="font-bold text-sm text-slate-800">BMHP</div><div class="text-xs text-slate-500">Merk, Nama BMHP, Prinsipal</div></div>
+            </button>
+          </div>
+
+          <div class="px-5 pb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <span>Kategori aktif: <strong id="active-category-label" class="text-rsud-800">OBAT</strong> &bull; Geser tabel ke kanan untuk melengkapi seluruh kolom.</span>
+            <span>Jumlah baris: <strong id="row-count-label" class="text-slate-800">1</strong></span>
+          </div>
+
+          <div class="table-scroll overflow-x-auto border-t border-slate-200">
+            <table class="w-full text-left border-collapse min-w-[1620px]">
+              <thead id="dynamic-table-head" class="bg-navy-800 text-white text-xs uppercase tracking-wider"></thead>
+              <tbody id="dynamic-table-body" class="divide-y divide-slate-200 text-sm bg-white"></tbody>
+            </table>
+          </div>
+
+          <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <button type="button" onclick="addRow()" class="inline-flex items-center gap-1.5 text-sm font-semibold text-rsud-700 hover:text-rsud-900 transition cursor-pointer w-fit">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Tambah baris item baru
+            </button>
+            <div class="text-sm text-slate-700">
+              Estimasi Total Harga Satuan (Termasuk PPN):
+              <strong id="total-estimate-label" class="text-rsud-800 text-base ml-1">Rp 0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
+          <div class="text-xs sm:text-sm text-slate-600 flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-rsud-600 shrink-0"></i>
+            <span>Pastikan seluruh data sudah benar sebelum mengirim penawaran ke RSUD Bangil.</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
+            <button type="button" onclick="resetVendorForm()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-semibold transition cursor-pointer">
+              Reset Form
+            </button>
+            <button type="submit" id="submit-btn" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-rsud-700 to-navy-800 hover:from-rsud-800 hover:to-navy-900 text-white text-sm font-bold shadow-md transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Kirim Penawaran (Submit)</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== TAB 2: PANEL ADMIN RSUD ==================== -->
+    <section id="view-admin" class="hidden space-y-6">
+      <div id="admin-login-screen" class="max-w-md mx-auto mt-10 bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+        <div class="bg-gradient-to-r from-navy-900 to-rsud-800 p-6 text-center text-white">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center mb-3">
+            <i data-lucide="lock-keyhole" class="w-7 h-7 text-emerald-300"></i>
+          </div>
+          <h2 class="text-lg font-bold">Akses Khusus Admin Pengadaan RSUD Bangil</h2>
+          <p class="text-xs text-emerald-100 mt-1">Rekapan penawaran vendor bersifat privat &amp; terproteksi</p>
+        </div>
+        <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+          <div>
+            <label for="admin-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password / PIN Admin</label>
+            <input type="password" id="admin-password" required placeholder="Masukkan password admin..."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-rsud-500 focus:border-rsud-500 outline-none" />
+          </div>
+          <p id="login-error" class="hidden text-xs text-rose-600 font-medium bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-sm font-bold shadow transition cursor-pointer flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Masuk Panel Admin</span>
+          </button>
+          <p class="text-[11px] text-slate-500 text-center bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+            <strong>Petunjuk:</strong> Masukan password yang benar <code class="font-bold text-rsud-800"></code>.
+          </p>
+        </form>
+      </div>
+
+      <div id="admin-dashboard" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">TERVERIFIKASI ADMIN</span>
+              <h2 class="text-lg font-extrabold text-slate-800">Rekapan Penawaran Masuk &mdash; Tahun 2027</h2>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Data otomatis ditarik dari tab <code>DB_Penawaran_RSUD_Bangil_2027</code> di Google Sheets &amp; file tersimpan di Google Drive.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="renderAdminDashboard()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>Refresh Data Sheet</span>
+            </button>
+            <button type="button" onclick="openGsheetGuide()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="book-open" class="w-4 h-4"></i>
+              <span>Panduan Google Sheets</span>
+            </button>
+            <button type="button" onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rsud-700 hover:bg-rsud-800 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Export Rekapan ke Excel (CSV)</span>
+            </button>
+            <button type="button" onclick="clearAllAdminData()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+              <span>Hapus Cache Lokal</span>
+            </button>
+            <button type="button" onclick="handleAdminLogout()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="p-3 rounded-xl bg-navy-800/10 text-navy-800"><i data-lucide="building" class="w-6 h-6"></i></div>
+            <div><div class="text-xs font-semibold text-slate-500">Total Pengajuan Masuk</div><div id="stat-vendors" class="text-2xl font-extrabold text-slate-800">0</div></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="p-3 rounded-xl bg-rsud-50 text-rsud-700"><i data-lucide="pill" class="w-6 h-6"></i></div>
+            <div><div class="text-xs font-semibold text-slate-500">Total Item Obat</div><div id="stat-obat" class="text-2xl font-extrabold text-rsud-700">0</div></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="p-3 rounded-xl bg-sky-50 text-sky-700"><i data-lucide="stethoscope" class="w-6 h-6"></i></div>
+            <div><div class="text-xs font-semibold text-slate-500">Total Item Alkes</div><div id="stat-alkes" class="text-2xl font-extrabold text-sky-700">0</div></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3.5">
+            <div class="p-3 rounded-xl bg-amber-50 text-amber-700"><i data-lucide="syringe" class="w-6 h-6"></i></div>
+            <div><div class="text-xs font-semibold text-slate-500">Total Item BMHP</div><div id="stat-bmhp" class="text-2xl font-extrabold text-amber-700">0</div></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2">
+              <div class="p-2 rounded-xl bg-rsud-50 text-rsud-700"><i data-lucide="database" class="w-4 h-4"></i></div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">Konfigurasi Database &amp; Keamanan (Secret Token)</h3>
+                <p class="text-[11px] text-slate-500">Kelola token akses Sheet, uji koneksi Drive &amp; Sheet, serta cadangan JSON lokal.</p>
+              </div>
+            </div>
+            <span id="db-config-status" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 w-fit">
+              <span class="w-2 h-2 rounded-full bg-slate-400"></span> Belum dikonfigurasi
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="gsheet-webhook-url" class="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                <i data-lucide="webhook" class="w-4 h-4 text-rsud-700"></i>
+                URL Database / Webhook Google Apps Script (Opsional / Fallback)
+              </label>
+              <input type="url" id="gsheet-webhook-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-rsud-500 focus:border-rsud-500 outline-none" />
+            </div>
+            <div>
+              <label for="db-secret-token" class="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                <i data-lucide="key-round" class="w-4 h-4 text-amber-600"></i>
+                Secret Token / API Key
+              </label>
+              <div class="relative">
+                <input type="password" id="db-secret-token" placeholder="Masukkan secret token rahasia..."
+                  class="w-full rounded-xl border border-slate-300 pl-3.5 pr-10 py-2 text-sm focus:ring-2 focus:ring-rsud-500 focus:border-rsud-500 outline-none font-mono" />
+                <button type="button" onclick="toggleSecretTokenVisibility()" title="Lihat / Sembunyikan Token"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
+                  <i id="toggle-token-icon" data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="saveDatabaseConfig()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-xs sm:text-sm font-semibold transition cursor-pointer shadow-sm">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>Simpan Konfigurasi Database</span>
+              </button>
+              <button type="button" onclick="testDatabaseConnection()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                <i data-lucide="activity" class="w-4 h-4"></i>
+                <span>Uji Koneksi</span>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="backupDatabaseJSON()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="download-cloud" class="w-4 h-4"></i>
+                <span>Backup Database (.JSON)</span>
+              </button>
+              <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                <span>Restore / Impor Database (.JSON)</span>
+                <input type="file" id="restore-db-file" accept=".json,application/json" class="hidden" onchange="restoreDatabaseJSON(event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row gap-3 justify-between">
+            <div class="relative flex-1 max-w-md">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="admin-search" oninput="renderAdminTable()" placeholder="Cari perusahaan, kode KFA, nama item, merk..."
+                class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-rsud-500 outline-none bg-white" />
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="admin-filter-cat" class="text-xs font-semibold text-slate-600">Kategori:</label>
+              <select id="admin-filter-cat" onchange="renderAdminTable()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-rsud-500 outline-none">
+                <option value="Semua">Semua</option>
+                <option value="Obat">Obat</option>
+                <option value="Alkes">Alkes</option>
+                <option value="BMHP">BMHP</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[1620px]">
+              <thead class="bg-navy-800 text-white text-[11px] uppercase tracking-wider">
+                <tr>
+                  <th class="px-3 py-3">No</th>
+                  <th class="px-3 py-3">ID &amp; Waktu Kirim</th>
+                  <th class="px-3 py-3">Kategori</th>
+                  <th class="px-3 py-3">Perusahaan &amp; PIC</th>
+                  <th class="px-3 py-3">Merk / Nama Dagang</th>
+                  <th class="px-3 py-3">Nama Item / Generik</th>
+                  <th class="px-3 py-3">Kode KFA</th>
+                  <th class="px-3 py-3">Spesifikasi / Satuan</th>
+                  <th class="px-3 py-3">Pabrikan / Prinsipal</th>
+                  <th class="px-3 py-3">NIE</th>
+                  <th class="px-3 py-3 text-right">TKDN</th>
+                  <th class="px-3 py-3 text-right">Harga (Inkl. PPN)</th>
+                  <th class="px-3 py-3">E-Katalog</th>
+                  <th class="px-3 py-3">Surat Penawaran Global</th>
+                  <th class="px-3 py-3">Surat Penawaran (Item)</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body" class="divide-y divide-slate-200 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Sukses Submit -->
+  <div id="success-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden print-area">
+      <div class="print-only border-b-2 border-navy-900 pb-3 mb-4 pt-4 px-6 text-center">
+        <h2 class="text-lg font-extrabold text-navy-900">RSUD BANGIL - KABUPATEN PASURUAN</h2>
+        <p class="text-xs text-slate-600">Bukti Pengiriman Penawaran Harga Obat, Alkes &amp; BMHP Tahun Anggaran 2027</p>
+      </div>
+      <div class="bg-gradient-to-r from-rsud-700 to-navy-800 p-6 text-center text-white no-print">
+        <div class="w-14 h-14 mx-auto rounded-full bg-white/20 flex items-center justify-center mb-3">
+          <i data-lucide="check-circle-2" class="w-8 h-8 text-emerald-200"></i>
+        </div>
+        <h3 class="text-xl font-extrabold">Penawaran Berhasil Dikirim!</h3>
+        <p class="text-xs text-emerald-100 mt-1">Terima kasih, data &amp; lampiran Anda telah tersimpan untuk Tim Pengadaan RSUD Bangil.</p>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2 text-sm">
+          <div class="flex justify-between gap-4"><span class="text-slate-500">Nomor Bukti:</span><strong id="receipt-id" class="text-navy-900 font-mono">-</strong></div>
+          <div class="flex justify-between gap-4"><span class="text-slate-500">Tanggal / Waktu:</span><strong id="receipt-time" class="text-slate-800">-</strong></div>
+          <div class="flex justify-between gap-4"><span class="text-slate-500">Nama Perusahaan:</span><strong id="receipt-vendor" class="text-slate-800 text-right">-</strong></div>
+          <div class="flex justify-between gap-4"><span class="text-slate-500">Kategori:</span><strong id="receipt-cat" class="text-rsud-800">-</strong></div>
+          <div class="flex justify-between gap-4"><span class="text-slate-500">Jumlah Item:</span><strong id="receipt-count" class="text-slate-800">-</strong></div>
+          <div class="flex justify-between gap-4 border-t border-slate-200 pt-2"><span class="text-slate-600 font-medium">Total Estimasi Harga Satuan:</span><strong id="receipt-total" class="text-rsud-800">-</strong></div>
+        </div>
+        <p id="receipt-webhook-status" class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 text-center font-medium"></p>
+        <div class="flex flex-wrap gap-2.5 justify-end pt-2 no-print">
+          <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4"></i><span>Cetak Bukti / Simpan PDF</span>
+          </button>
+          <button type="button" onclick="closeSuccessModalAndNew()" class="px-5 py-2 rounded-xl bg-rsud-700 hover:bg-rsud-800 text-white text-xs sm:text-sm font-bold shadow transition cursor-pointer">
+            Selesai &amp; Buat Penawaran Baru
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Panduan Google Sheets -->
+  <div id="gsheet-guide-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-gradient-to-r from-navy-900 to-rsud-800 px-6 py-4 flex items-center justify-between text-white">
+        <h3 class="text-base sm:text-lg font-bold">Panduan Integrasi Google Sheets &amp; Google Drive</h3>
+        <button type="button" onclick="closeGsheetGuide()" class="text-white/80 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-700">
+        <ol class="list-decimal pl-5 space-y-2">
+          <li>Isi <code>SPREADSHEET_ID</code> (jika tidak bound) dan opsional <code>DRIVE_FOLDER_ID</code> di <code>Code.gs</code>.</li>
+          <li>Jalankan <code>testSheetConnection</code> dari editor Apps Script 1 kali untuk menyetujui izin <strong>Google Drive</strong> &amp; <strong>Spreadsheet</strong>.</li>
+          <li>Jika memakai <code>SECRET_TOKEN</code>, samakan nilainya di <strong>Project Settings &rarr; Script Properties</strong> dan Panel Admin.</li>
+          <li>Klik <strong>Deploy &rarr; Manage deployments &rarr; Edit &rarr; Version: New version &rarr; Deploy</strong>.</li>
+        </ol>
+      </div>
+      <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-end">
+        <button type="button" onclick="closeGsheetGuide()" class="px-5 py-2 rounded-xl bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold cursor-pointer">Tutup Panduan</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>&copy; 2027 RSUD Bangil &mdash; Kabupaten Pasuruan. Sistem Penawaran Harga Obat, Alkes &amp; BMHP.</span>
+      <span>Sinkronisasi Sheet &amp; Drive via <code>google.script.run</code>.</span>
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY_SUBMISSIONS = 'rsud_bangil_submissions_2027';
+    const STORAGE_KEY_WEBHOOK = 'rsud_bangil_gsheet_webhook_2027';
+    const STORAGE_KEY_SECRET_TOKEN = 'rsud_bangil_secret_token_2027';
+    const ADMIN_PASSWORD_DEFAULT = 'adminbangil2027';
+    const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+    let currentCategory = 'Obat';
+    let globalUploadedFile = null;
+    let rows = [];
+    let isAdminLoggedIn = false;
+    let isSubmitting = false;
+    let sheetSubmissions = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('offer-date').value = new Date().toISOString().split('T')[0];
+      rows = [createEmptyRow()];
+      renderTable();
+      lucide.createIcons();
+
+      document.getElementById('gsheet-webhook-url').value = localStorage.getItem(STORAGE_KEY_WEBHOOK) || '';
+      document.getElementById('db-secret-token').value = localStorage.getItem(STORAGE_KEY_SECRET_TOKEN) || '';
+      updateDbConfigStatus();
+    });
+
+    function createEmptyRow() {
+      return {
+        id: Date.now() + Math.floor(Math.random() * 10000),
+        brandOrTrade: '', itemName: '', kfaCode: '', specification: '',
+        unit: '', manufacturer: '', nie: '', tkdn: '', price: 0,
+        ekatalogUrl: '', fileName: '', fileSize: '', fileData: null, fileUrl: ''
+      };
+    }
+
+    function formatRupiah(num) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0
+      }).format(Number(num) || 0);
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes) return '';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const styles = {
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+        error: 'bg-rose-50 border-rose-200 text-rose-800',
+        info: 'bg-blue-50 border-blue-200 text-blue-800'
+      };
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      toast.className = `fixed bottom-5 right-5 z-50 max-w-sm rounded-xl shadow-xl border px-4 py-3 text-sm font-medium flex items-center gap-2.5 no-print ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      toast.classList.remove('hidden');
+      lucide.createIcons();
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    function switchTab(tab) {
+      const vendorView = document.getElementById('view-vendor');
+      const adminView = document.getElementById('view-admin');
+      const vendorBtn = document.getElementById('tab-vendor-btn');
+      const adminBtn = document.getElementById('tab-admin-btn');
+
+      if (tab === 'vendor') {
+        vendorView.classList.remove('hidden');
+        adminView.classList.add('hidden');
+        vendorBtn.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-rsud-600 text-white shadow cursor-pointer';
+        adminBtn.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-200 hover:text-white hover:bg-white/10 cursor-pointer';
+      } else {
+        vendorView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        adminBtn.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-rsud-600 text-white shadow cursor-pointer';
+        vendorBtn.className = 'flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-200 hover:text-white hover:bg-white/10 cursor-pointer';
+        if (isAdminLoggedIn) renderAdminDashboard();
+      }
+      lucide.createIcons();
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      document.getElementById('active-category-label').textContent = cat.toUpperCase();
+      ['Obat', 'Alkes', 'BMHP'].forEach(c => {
+        const card = document.getElementById(`cat-card-${c}`);
+        const iconWrap = card.querySelector('div:first-child');
+        const title = card.querySelector('div:nth-child(2) > div:first-child');
+        if (c === cat) {
+          card.className = 'category-card text-left p-4 rounded-xl border-2 border-rsud-600 bg-rsud-50/70 transition cursor-pointer flex items-center gap-3';
+          iconWrap.className = 'p-2.5 rounded-lg bg-rsud-600 text-white shrink-0';
+          title.className = 'font-bold text-sm text-rsud-900';
+        } else {
+          card.className = 'category-card text-left p-4 rounded-xl border-2 border-slate-200 hover:border-rsud-400 bg-white transition cursor-pointer flex items-center gap-3';
+          iconWrap.className = 'p-2.5 rounded-lg bg-slate-100 text-slate-600 shrink-0';
+          title.className = 'font-bold text-sm text-slate-800';
+        }
+      });
+      renderTable();
+    }
+
+    function renderTable() {
+      const thead = document.getElementById('dynamic-table-head');
+      const tbody = document.getElementById('dynamic-table-body');
+      const isObat = currentCategory === 'Obat';
+      const col2Label = isObat ? 'Nama Dagang' : 'Merk';
+      const col3Label = isObat ? 'Nama Generik' : (currentCategory === 'Alkes' ? 'Nama Alkes' : 'Nama BMHP');
+      const col7Label = isObat ? 'Pabrikan' : 'Prinsipal';
+
+      thead.innerHTML = `
+        <tr>
+          <th class="px-3 py-3 w-12 text-center sticky-col-left bg-navy-800">No</th>
+          <th class="px-3 py-3 min-w-[160px]">${col2Label}</th>
+          <th class="px-3 py-3 min-w-[170px]">${col3Label} <span class="text-rose-300">*</span></th>
+          <th class="px-3 py-3 min-w-[120px]">Kode KFA</th>
+          <th class="px-3 py-3 min-w-[175px]">Spesifikasi / Bentuk Sediaan</th>
+          <th class="px-3 py-3 min-w-[100px]">Satuan</th>
+          <th class="px-3 py-3 min-w-[150px]">${col7Label}</th>
+          <th class="px-3 py-3 min-w-[140px]">NIE (Nomor Izin Edar)</th>
+          <th class="px-3 py-3 min-w-[95px]">TKDN (%)</th>
+          <th class="px-3 py-3 min-w-[175px]">Harga Penawaran (Inkl. PPN)</th>
+          <th class="px-3 py-3 min-w-[180px]">Link E-Katalog</th>
+          <th class="px-3 py-3 min-w-[190px]">Upload Surat Penawaran</th>
+          <th class="px-3 py-3 w-16 text-center sticky-col-right bg-navy-800">Aksi</th>
+        </tr>
+      `;
+
+      tbody.innerHTML = rows.map((row, idx) => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="px-3 py-2.5 text-center font-semibold text-slate-600 sticky-col-left bg-white">${idx + 1}</td>
+          <td class="px-2 py-2"><input type="text" value="${escapeHtml(row.brandOrTrade)}" placeholder="${col2Label}" oninput="updateRow(${idx}, 'brandOrTrade', this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rsud-500 outline-none" /></td>
+          <td class="px-2 py-2"><input type="text" value="${escapeHtml(row.itemName)}" placeholder="${col3Label}" oninput="updateRow(${idx}, 'itemName', this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rsud-500 outline-none" /></td>
+          <td class="px-2 py-2"><input type="text" value="${escapeHtml(row.kfaCode)}" placeholder="Contoh: 9300xxxx" oninput="updateRow(${idx}, 'kfaCode', this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rsud-500 outline-none" /></td>
+          <td class="px-2 py-2"><input type="text" value="${escapeHtml(row.specification)}" placeholder="Tablet 500mg / Steril" oninput="updateRow(${idx}, 'specification', this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rsud-500 outline-none" /></td>
+          <td class="px-2 py-2"><input type="text" value="${escapeHtml(row.unit)}" placeholder="Box/Pcs/Vial" oninput="updateRow(${idx}, 'unit', this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rsud-500 outline-none" /></td>
+          <td class="px-2 py-2"><input type="text" value="${escapeHtml(row.manufacturer)}" placeholder="${col7Label}" oninput="updateRow(${idx}, 'manufacturer', this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rsud-500 outline-none" /></td>
+          <td class="px-2 py-2"><input type="text" value="${escapeHtml(row.nie)}" placeholder="DBL / AKD / AKL..." oninput="updateRow(${idx}, 'nie', this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rsud-500 outline-none" /></td>
+          <td class="px-2 py-2"><input type="number" min="0" max="100" step="0.1" value="${escapeHtml(row.tkdn)}" placeholder="0 - 100" oninput="updateRow(${idx}, 'tkdn', this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-right focus:ring-2 focus:ring-rsud-500 outline-none" /></td>
+          <td class="px-2 py-2">
+            <input type="number" min="0" step="1" value="${row.price || ''}" placeholder="Contoh: 15000" oninput="updateRowPrice(${idx}, this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-right font-semibold text-rsud-800 focus:ring-2 focus:ring-rsud-500 outline-none" />
+            <div id="price-fmt-${idx}" class="text-[10px] text-slate-500 text-right mt-0.5">${formatRupiah(row.price)}</div>
+          </td>
+          <td class="px-2 py-2"><input type="url" value="${escapeHtml(row.ekatalogUrl)}" placeholder="https://e-katalog.lkpp.go.id/..." oninput="updateRow(${idx}, 'ekatalogUrl', this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-rsud-500 outline-none" /></td>
+          <td class="px-2 py-2">
+            <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-dashed border-slate-300 hover:border-rsud-500 bg-slate-50 cursor-pointer text-[11px] text-slate-700">
+              <i data-lucide="paperclip" class="w-3.5 h-3.5 text-rsud-700 shrink-0"></i>
+              <span class="truncate max-w-[130px]">${row.fileName ? escapeHtml(row.fileName) : 'PDF/JPG/PNG'}</span>
+              <input type="file" accept=".pdf,.jpg,.jpeg,.png" class="hidden" onchange="handleRowFile(${idx}, this)" />
+            </label>
+            ${row.fileSize ? `<div class="text-[10px] text-emerald-700 mt-0.5">Siap Drive: ${row.fileSize}</div>` : ''}
+          </td>
+          <td class="px-2 py-2 text-center sticky-col-right bg-white">
+            <button type="button" onclick="removeRow(${idx})" title="Hapus baris" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-700 transition cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('row-count-label').textContent = rows.length;
+      updateTotalEstimate();
+      lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const base64 = result.includes(',') ? result.split(',')[1] : result;
+          resolve({
+            name: file.name,
+            size: file.size,
+            mimeType: file.type || 'application/octet-stream',
+            base64
+          });
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file upload.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateRow(idx, field, value) { rows[idx][field] = value; }
+    function updateRowPrice(idx, value) {
+      const num = parseFloat(value) || 0;
+      rows[idx].price = num;
+      const fmtEl = document.getElementById(`price-fmt-${idx}`);
+      if (fmtEl) fmtEl.textContent = formatRupiah(num);
+      updateTotalEstimate();
+    }
+
+    async function handleRowFile(idx, input) {
+      if (input.files && input.files[0]) {
+        const f = input.files[0];
+        if (f.size > MAX_FILE_BYTES) {
+          showToast('Ukuran file maksimal 5 MB per baris.', 'error');
+          input.value = '';
+          return;
+        }
+        try {
+          const fileData = await readFileAsBase64(f);
+          rows[idx].fileName = f.name;
+          rows[idx].fileSize = formatFileSize(f.size);
+          rows[idx].fileData = fileData;
+          renderTable();
+          showToast(`File "${f.name}" siap diunggah ke Google Drive.`, 'info');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+    }
+
+    async function handleGlobalFileChange(input) {
+      const info = document.getElementById('global-file-info');
+      if (input.files && input.files[0]) {
+        const f = input.files[0];
+        if (f.size > MAX_FILE_BYTES) {
+          showToast('Ukuran file global maksimal 5 MB.', 'error');
+          input.value = '';
+          return;
+        }
+        try {
+          const fileData = await readFileAsBase64(f);
+          globalUploadedFile = { name: f.name, size: formatFileSize(f.size), fileData };
+          info.innerHTML = `<span class="text-emerald-700 font-semibold">${escapeHtml(f.name)}</span> (${globalUploadedFile.size}) siap diunggah ke Google Drive.`;
+          showToast(`File global "${f.name}" siap diunggah.`, 'info');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      } else {
+        globalUploadedFile = null;
+        info.textContent = 'Belum ada file global dipilih.';
+      }
+    }
+
+    function addRow() { rows.push(createEmptyRow()); renderTable(); }
+    function removeRow(idx) {
+      if (rows.length <= 1) { showToast('Minimal harus terdapat 1 baris item penawaran.', 'error'); return; }
+      rows.splice(idx, 1);
+      renderTable();
+    }
+    function updateTotalEstimate() {
+      const total = rows.reduce((sum, r) => sum + (Number(r.price) || 0), 0);
+      document.getElementById('total-estimate-label').textContent = formatRupiah(total);
+    }
+    function resetVendorForm() {
+      document.getElementById('offer-form').reset();
+      document.getElementById('offer-date').value = new Date().toISOString().split('T')[0];
+      globalUploadedFile = null;
+      document.getElementById('global-file-info').textContent = 'Belum ada file global dipilih. Anda juga dapat mengunggah surat penawaran per baris di tabel.';
+      rows = [createEmptyRow()];
+      renderTable();
+      showToast('Formulir telah direset.', 'info');
+    }
+
+    function hasAppsScriptBridge() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function callAppsScript(fnName, arg) {
+      return new Promise((resolve, reject) => {
+        if (!hasAppsScriptBridge()) {
+          reject(new Error('google.script.run tidak tersedia di konteks ini.'));
+          return;
+        }
+        const timer = setTimeout(() => reject(new Error('Timeout: server Apps Script tidak merespons.')), 35000);
+        google.script.run
+          .withSuccessHandler((res) => { clearTimeout(timer); resolve(res); })
+          .withFailureHandler((err) => { clearTimeout(timer); reject(new Error(err && err.message ? err.message : 'Gagal menghubungi Apps Script.')); })[fnName](arg);
+      });
+    }
+
+    async function handleSubmitOffer(e) {
+      e.preventDefault();
+      if (isSubmitting) return;
+
+      const submitBtn = document.getElementById('submit-btn');
+      const originalBtnHtml = submitBtn.innerHTML;
+      const vendorName = document.getElementById('vendor-name').value.trim();
+      const picName = document.getElementById('pic-name').value.trim();
+      const picContact = document.getElementById('pic-contact').value.trim();
+      const offerDate = document.getElementById('offer-date').value;
+      const offerNumber = document.getElementById('offer-number').value.trim();
+
+      if (!vendorName || !picName || !picContact) {
+        showToast('Mohon lengkapi seluruh kolom identitas wajib (*).', 'error');
+        return;
+      }
+
+      const validItems = rows.filter(r => r.itemName.trim() !== '' || r.brandOrTrade.trim() !== '');
+      if (validItems.length === 0) {
+        showToast('Isi minimal 1 baris item penawaran.', 'error');
+        return;
+      }
+
+      isSubmitting = true;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Mengunggah ke Drive &amp; Sheet...</span>';
+
+      try {
+        const submissionId = `PEN-2027-${Math.floor(1000 + Math.random() * 9000)}`;
+        const submittedAt = new Date().toLocaleString('id-ID', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        });
+
+        const payload = {
+          id: submissionId, submittedAt, category: currentCategory,
+          vendorName, picName, picContact, offerDate,
+          offerNumber: offerNumber || '-',
+          globalFileName: globalUploadedFile ? `${globalUploadedFile.name} (${globalUploadedFile.size})` : '-',
+          globalFileUrl: '',
+          globalFileData: globalUploadedFile ? globalUploadedFile.fileData : null,
+          items: validItems.map(item => ({
+            ...item,
+            fileName: item.fileName ? `${item.fileName} (${item.fileSize})` : '-',
+            fileUrl: '',
+            fileData: item.fileData || null
+          }))
+        };
+
+        const localCachePayload = {
+          ...payload,
+          globalFileData: null,
+          items: payload.items.map(({ fileData, ...rest }) => rest)
+        };
+        const existing = JSON.parse(localStorage.getItem(STORAGE_KEY_SUBMISSIONS) || '[]');
+        existing.unshift(localCachePayload);
+        localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(existing));
+
+        const webhookUrl = (localStorage.getItem(STORAGE_KEY_WEBHOOK) || '').trim();
+        const secretToken = (localStorage.getItem(STORAGE_KEY_SECRET_TOKEN) || '').trim();
+        const outboundPayload = { ...payload, secret_token: secretToken };
+        let webhookStatusMsg = 'Data tersimpan di cache lokal.';
+
+        try {
+          const gsRes = await callAppsScript('saveOfferToSheet', outboundPayload);
+          const driveNote = gsRes && gsRes.globalFileUrl ? ' & file Drive tersimpan' : '';
+          webhookStatusMsg = `Berhasil tersimpan ke Google Sheets (${gsRes && gsRes.inserted ? gsRes.inserted : validItems.length} baris${driveNote}).`;
+        } catch (gsErr) {
+          if (webhookUrl) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 20000);
+            try {
+              const targetUrl = secretToken
+                ? `${webhookUrl}${webhookUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(secretToken)}`
+                : webhookUrl;
+              await fetch(targetUrl, {
+                method: 'POST', mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(outboundPayload), signal: controller.signal
+              });
+              webhookStatusMsg = 'Data diteruskan ke Webhook Google Sheets.';
+            } catch (err) {
+              webhookStatusMsg = `Tersimpan di lokal. Gagal ke Google Sheets: ${gsErr.message}`;
+            } finally {
+              clearTimeout(timeoutId);
+            }
+          } else {
+            webhookStatusMsg = `Tersimpan di lokal saja (${gsErr.message}).`;
+          }
+        }
+
+        const totalValue = validItems.reduce((s, r) => s + (Number(r.price) || 0), 0);
+        document.getElementById('receipt-id').textContent = submissionId;
+        document.getElementById('receipt-time').textContent = submittedAt;
+        document.getElementById('receipt-vendor').textContent = vendorName;
+        document.getElementById('receipt-cat').textContent = currentCategory;
+        document.getElementById('receipt-count').textContent = `${validItems.length} item`;
+        document.getElementById('receipt-total').textContent = formatRupiah(totalValue);
+        document.getElementById('receipt-webhook-status').textContent = webhookStatusMsg;
+
+        document.getElementById('success-modal').classList.remove('hidden');
+        showToast('Penawaran & lampiran berhasil diproses!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Terjadi kesalahan saat mengirim penawaran.', 'error');
+      } finally {
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHtml;
+        lucide.createIcons();
+      }
+    }
+
+    function closeSuccessModalAndNew() {
+      document.getElementById('success-modal').classList.add('hidden');
+      resetVendorForm();
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('admin-password').value;
+      const errEl = document.getElementById('login-error');
+      if (input === ADMIN_PASSWORD_DEFAULT) {
+        isAdminLoggedIn = true;
+        errEl.classList.add('hidden');
+        document.getElementById('admin-login-screen').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        renderAdminDashboard();
+        showToast('Berhasil masuk ke Panel Admin RSUD Bangil.', 'success');
+      } else {
+        errEl.textContent = 'Password salah. Gunakan password admin yang benar.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function handleAdminLogout() {
+      isAdminLoggedIn = false;
+      document.getElementById('admin-password').value = '';
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-login-screen').classList.remove('hidden');
+      showToast('Anda telah keluar dari Panel Admin.', 'info');
+    }
+
+    function getSubmissions() {
+      if (hasAppsScriptBridge() && Array.isArray(sheetSubmissions)) {
+        return sheetSubmissions;
+      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_SUBMISSIONS) || '[]'); } catch { return []; }
+    }
+
+    async function renderAdminDashboard() {
+      const token = (localStorage.getItem(STORAGE_KEY_SECRET_TOKEN) || '').trim();
+      if (hasAppsScriptBridge()) {
+        try {
+          showToast('Memuat rekapan dari Google Sheets...', 'info');
+          const serverData = await callAppsScript('getOffersFromSheet', token);
+          sheetSubmissions = Array.isArray(serverData) ? serverData : [];
+        } catch (err) {
+          showToast(`Gagal memuat rekapan Sheet: ${err.message}`, 'error');
+          try { sheetSubmissions = JSON.parse(localStorage.getItem(STORAGE_KEY_SUBMISSIONS) || '[]'); } catch { sheetSubmissions = []; }
+        }
+      }
+
+      const subs = getSubmissions();
+      let totalObat = 0, totalAlkes = 0, totalBmhp = 0;
+      subs.forEach(s => {
+        const count = (s.items || []).length;
+        if (s.category === 'Obat') totalObat += count;
+        else if (s.category === 'Alkes') totalAlkes += count;
+        else if (s.category === 'BMHP') totalBmhp += count;
+      });
+
+      document.getElementById('stat-vendors').textContent = subs.length;
+      document.getElementById('stat-obat').textContent = totalObat;
+      document.getElementById('stat-alkes').textContent = totalAlkes;
+      document.getElementById('stat-bmhp').textContent = totalBmhp;
+      renderAdminTable();
+    }
+
+    function renderDriveFileCell_(url, label, fallbackText = '-') {
+      const cleanUrl = (url || '').trim();
+      if (/^https?:\/\//i.test(cleanUrl)) {
+        return `
+          <a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1 text-emerald-700 hover:underline font-semibold">
+            <span>Buka File</span>
+          </a>
+          <div class="text-[10px] text-slate-400 truncate max-w-[150px]" title="${escapeHtml(label || '')}">
+            ${escapeHtml(label || 'Drive')}
+          </div>
+        `;
+      }
+      if (/^https?:\/\//i.test(label || '')) {
+        return `<a href="${escapeHtml(label)}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline font-semibold">Buka File</a>`;
+      }
+      return `<span class="text-slate-500">${escapeHtml(label || fallbackText)}</span>`;
+    }
+
+    function renderAdminTable() {
+      const subs = getSubmissions();
+      const search = (document.getElementById('admin-search').value || '').toLowerCase().trim();
+      const filterCat = document.getElementById('admin-filter-cat').value;
+      const tbody = document.getElementById('admin-table-body');
+      const flattened = [];
+
+      subs.forEach(sub => {
+        if (filterCat !== 'Semua' && sub.category !== filterCat) return;
+        (sub.items || []).forEach(item => {
+          const hay = `${sub.vendorName} ${sub.picName} ${sub.id} ${item.brandOrTrade} ${item.itemName} ${item.kfaCode} ${item.manufacturer} ${item.nie}`.toLowerCase();
+          if (search && !hay.includes(search)) return;
+          flattened.push({ sub, item });
+        });
+      });
+
+      if (flattened.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="15" class="px-4 py-10 text-center text-slate-400">Belum ada data penawaran di Google Sheets atau sesuai filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = flattened.map(({ sub, item }, i) => {
+        const badgeColor = sub.category === 'Obat'
+          ? 'bg-emerald-100 text-emerald-800'
+          : sub.category === 'Alkes' ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800';
+        const linkHtml = item.ekatalogUrl && item.ekatalogUrl !== '-'
+          ? `<a href="${escapeHtml(item.ekatalogUrl)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-medium">Buka Link</a>`
+          : '<span class="text-slate-400">-</span>';
+
+        const globalFileHtml = renderDriveFileCell_(sub.globalFileUrl, sub.globalFileName, '-');
+        const itemFileUrl = item.fileUrl || sub.globalFileUrl || '';
+        const itemFileLabel = item.fileName && item.fileName !== '-'
+          ? item.fileName
+          : (sub.globalFileName && sub.globalFileName !== '-' ? `Global: ${sub.globalFileName}` : '-');
+        const itemFileHtml = renderDriveFileCell_(itemFileUrl, itemFileLabel, '-');
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 text-center font-medium text-slate-500">${i + 1}</td>
+            <td class="px-3 py-2.5"><div class="font-mono font-bold text-navy-800">${escapeHtml(sub.id)}</div><div class="text-[10px] text-slate-500">${escapeHtml(sub.submittedAt)}</div></td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeColor}">${escapeHtml(sub.category)}</span></td>
+            <td class="px-3 py-2.5"><div class="font-bold text-slate-800">${escapeHtml(sub.vendorName)}</div><div class="text-[10px] text-slate-500">${escapeHtml(sub.picName)} &bull; ${escapeHtml(sub.picContact)}</div></td>
+            <td class="px-3 py-2.5">${escapeHtml(item.brandOrTrade || '-')}</td>
+            <td class="px-3 py-2.5 font-semibold text-slate-800">${escapeHtml(item.itemName || '-')}</td>
+            <td class="px-3 py-2.5 font-mono">${escapeHtml(item.kfaCode || '-')}</td>
+            <td class="px-3 py-2.5">${escapeHtml(item.specification || '-')} <span class="text-slate-400">/</span> ${escapeHtml(item.unit || '-')}</td>
+            <td class="px-3 py-2.5">${escapeHtml(item.manufacturer || '-')}</td>
+            <td class="px-3 py-2.5 font-mono">${escapeHtml(item.nie || '-')}</td>
+            <td class="px-3 py-2.5 text-right">${item.tkdn ? escapeHtml(item.tkdn) + '%' : '-'}</td>
+            <td class="px-3 py-2.5 text-right font-bold text-rsud-800">${formatRupiah(item.price)}</td>
+            <td class="px-3 py-2.5">${linkHtml}</td>
+            <td class="px-3 py-2.5 text-[11px]">${globalFileHtml}</td>
+            <td class="px-3 py-2.5 text-[11px]">${itemFileHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateDbConfigStatus() {
+      const statusEl = document.getElementById('db-config-status');
+      if (!statusEl) return;
+      const url = (localStorage.getItem(STORAGE_KEY_WEBHOOK) || '').trim();
+      const token = (localStorage.getItem(STORAGE_KEY_SECRET_TOKEN) || '').trim();
+      if (hasAppsScriptBridge()) {
+        statusEl.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 w-fit';
+        statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terhubung Apps Script (/exec)';
+      } else if (url && token) {
+        statusEl.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 w-fit';
+        statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Terkonfigurasi &amp; Terproteksi Token';
+      } else if (url) {
+        statusEl.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 w-fit';
+        statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> URL tersimpan (Token kosong)';
+      } else {
+        statusEl.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 w-fit';
+        statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span> Mode Lokal';
+      }
+    }
+
+    function toggleSecretTokenVisibility() {
+      const input = document.getElementById('db-secret-token');
+      const icon = document.getElementById('toggle-token-icon');
+      if (input.type === 'password') { input.type = 'text'; icon.setAttribute('data-lucide', 'eye-off'); }
+      else { input.type = 'password'; icon.setAttribute('data-lucide', 'eye'); }
+      lucide.createIcons();
+    }
+
+    function saveDatabaseConfig() {
+      localStorage.setItem(STORAGE_KEY_WEBHOOK, document.getElementById('gsheet-webhook-url').value.trim());
+      localStorage.setItem(STORAGE_KEY_SECRET_TOKEN, document.getElementById('db-secret-token').value.trim());
+      updateDbConfigStatus();
+      showToast('Konfigurasi database berhasil disimpan.', 'success');
+    }
+
+    async function testDatabaseConnection() {
+      const token = document.getElementById('db-secret-token').value.trim();
+      const url = document.getElementById('gsheet-webhook-url').value.trim();
+      if (hasAppsScriptBridge()) {
+        try {
+          showToast('Menguji koneksi ke Google Sheets & Drive...', 'info');
+          const res = await callAppsScript('testSheetConnection', token);
+          showToast(`Terhubung ke "${res.spreadsheetName}" & Drive "${res.driveFolderName}".`, 'success');
+          return;
+        } catch (err) {
+          showToast(`Uji koneksi gagal: ${err.message}`, 'error');
+          return;
+        }
+      }
+      if (!url) { showToast('Masukkan URL Database / Webhook terlebih dahulu.', 'error'); return; }
+      try {
+        const targetUrl = token ? `${url}${url.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}` : url;
+        await fetch(targetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'ping', secret_token: token }) });
+        showToast('Permintaan uji koneksi terkirim.', 'success');
+      } catch {
+        showToast('Gagal menghubungi URL endpoint.', 'error');
+      }
+    }
+
+    function backupDatabaseJSON() {
+      const subs = getSubmissions();
+      const blob = new Blob([JSON.stringify({ app: 'RSUD Bangil 2027', exportedAt: new Date().toISOString(), data: subs }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_Database_RSUD_Bangil_2027_${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh.', 'success');
+    }
+
+    function restoreDatabaseJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const restoredData = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.data) ? parsed.data : null);
+          if (!restoredData) { showToast('Format file JSON tidak valid.', 'error'); return; }
+          sheetSubmissions = restoredData;
+          localStorage.setItem(STORAGE_KEY_SUBMISSIONS, JSON.stringify(restoredData));
+          renderAdminTable();
+          showToast(`Cache lokal dipulihkan (${restoredData.length} pengajuan).`, 'success');
+        } catch {
+          showToast('Gagal membaca file JSON.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportToCSV() {
+      const subs = getSubmissions();
+      if (subs.length === 0) { showToast('Belum ada data untuk diekspor.', 'error'); return; }
+      const headers = [
+        'ID Penawaran', 'Waktu Kirim', 'Kategori', 'Nama Perusahaan', 'Nama PIC', 'Kontak PIC',
+        'Tanggal Penawaran', 'No Surat Penawaran',
+        'Surat Penawaran Global (Nama)', 'Surat Penawaran Global (Link Drive)',
+        'Merk / Nama Dagang', 'Nama Item / Generik', 'Kode KFA', 'Spesifikasi / Bentuk Sediaan',
+        'Satuan', 'Pabrikan / Prinsipal', 'NIE', 'TKDN (%)', 'Harga Penawaran (Inkl. PPN)',
+        'Link E-Katalog', 'Surat Penawaran Item (Nama)', 'Surat Penawaran Item (Link Drive)'
+      ];
+      const csvRows = [headers.map(h => `"${h}"`).join(',')];
+      subs.forEach(s => {
+        (s.items || []).forEach(item => {
+          const vals = [
+            s.id, s.submittedAt, s.category, s.vendorName, s.picName, s.picContact, s.offerDate, s.offerNumber,
+            s.globalFileName, s.globalFileUrl,
+            item.brandOrTrade, item.itemName, item.kfaCode, item.specification, item.unit, item.manufacturer,
+            item.nie, item.tkdn, item.price, item.ekatalogUrl, item.fileName, item.fileUrl
+          ];
+          csvRows.push(vals.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+        });
+      });
+      const blob = new Blob(['\ufeff' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Rekapan_Penawaran_RSUD_Bangil_2027_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Rekapan CSV berhasil diunduh.', 'success');
+    }
+
+    function clearAllAdminData() {
+      localStorage.removeItem(STORAGE_KEY_SUBMISSIONS);
+      renderAdminDashboard();
+      showToast('Cache lokal dihapus; data di Google Sheets tetap aman.', 'info');
+    }
+
+    function openGsheetGuide() { document.getElementById('gsheet-guide-modal').classList.remove('hidden'); lucide.createIcons(); }
+    function closeGsheetGuide() { document.getElementById('gsheet-guide-modal').classList.add('hidden'); }
+  </script>
+</body>
+</html>
