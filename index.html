@@ -511,6 +511,7 @@
     const STORAGE_KEY_SECRET_TOKEN = 'rsud_bangil_secret_token_2027';
     const ADMIN_PASSWORD_DEFAULT = 'adminbangil2027';
     const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+    const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwaqt5bCgeTMK3ghWjZnqWB5gxVzhKegV97HVGVA8Mt1qgBa6TRpmaPohcisQ7na7qpqg/exec';
 
     let currentCategory = 'Obat';
     let globalUploadedFile = null;
@@ -519,13 +520,17 @@
     let isSubmitting = false;
     let sheetSubmissions = [];
 
+    function getWebhookUrl() {
+      return (localStorage.getItem(STORAGE_KEY_WEBHOOK) || '').trim() || DEFAULT_WEBHOOK_URL.trim();
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('offer-date').value = new Date().toISOString().split('T')[0];
       rows = [createEmptyRow()];
       renderTable();
       lucide.createIcons();
 
-      document.getElementById('gsheet-webhook-url').value = localStorage.getItem(STORAGE_KEY_WEBHOOK) || '';
+      document.getElementById('gsheet-webhook-url').value = getWebhookUrl();
       document.getElementById('db-secret-token').value = localStorage.getItem(STORAGE_KEY_SECRET_TOKEN) || '';
       updateDbConfigStatus();
     });
@@ -788,7 +793,7 @@
       if (hasAppsScriptBridge()) {
         return await callAppsScript(fnName, payloadOrToken);
       }
-      const webhookUrl = (localStorage.getItem(STORAGE_KEY_WEBHOOK) || '').trim();
+      const webhookUrl = getWebhookUrl();
       const secretToken = (localStorage.getItem(STORAGE_KEY_SECRET_TOKEN) || '').trim();
       if (!webhookUrl) {
         throw new Error('URL Webhook /exec belum dikonfigurasi di Panel Admin.');
@@ -940,7 +945,7 @@
     }
 
     function getSubmissions() {
-      if ((hasAppsScriptBridge() || (localStorage.getItem(STORAGE_KEY_WEBHOOK) || '').trim()) && Array.isArray(sheetSubmissions) && sheetSubmissions.length > 0) {
+      if ((hasAppsScriptBridge() || getWebhookUrl()) && Array.isArray(sheetSubmissions) && sheetSubmissions.length > 0) {
         return sheetSubmissions;
       }
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY_SUBMISSIONS) || '[]'); } catch { return []; }
@@ -948,7 +953,7 @@
 
     async function renderAdminDashboard() {
       const token = (localStorage.getItem(STORAGE_KEY_SECRET_TOKEN) || '').trim();
-      const webhookUrl = (localStorage.getItem(STORAGE_KEY_WEBHOOK) || '').trim();
+      const webhookUrl = getWebhookUrl();
       if (hasAppsScriptBridge() || webhookUrl) {
         try {
           showToast('Memuat rekapan dari Google Sheets...', 'info');
@@ -1056,7 +1061,7 @@
     function updateDbConfigStatus() {
       const statusEl = document.getElementById('db-config-status');
       if (!statusEl) return;
-      const url = (localStorage.getItem(STORAGE_KEY_WEBHOOK) || '').trim();
+      const url = getWebhookUrl();
       const token = (localStorage.getItem(STORAGE_KEY_SECRET_TOKEN) || '').trim();
       if (hasAppsScriptBridge()) {
         statusEl.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 w-fit';
@@ -1090,7 +1095,7 @@
 
     async function testDatabaseConnection() {
       const token = document.getElementById('db-secret-token').value.trim();
-      const url = document.getElementById('gsheet-webhook-url').value.trim();
+      const url = getWebhookUrl();
       if (!hasAppsScriptBridge() && !url) {
         showToast('Masukkan URL Database / Webhook terlebih dahulu.', 'error');
         return;
